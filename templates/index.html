@@ -1,0 +1,81 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>URL Shortener</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <div class="container">
+        <h1>URL Shortener</h1>
+
+        <p>Make your long URLs short and easy to share!</p>
+
+        <form id="urlForm">
+            <input
+                type="url"
+                id="original_url"
+                placeholder="Paste your long URL here..."
+                required
+            >
+
+            <button type="submit">Shorten URL</button>
+        </form>
+
+        <div id="result"></div>
+    </div>
+
+    <script>
+        document.getElementById("urlForm").addEventListener("submit", async function(event) {
+            event.preventDefault();
+
+            const originalUrl = document.getElementById("original_url").value;
+            const result = document.getElementById("result");
+
+            result.innerHTML = "Shortening your URL...";
+
+            try {
+                const response = await fetch("/api/shorten", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        original_url: originalUrl
+                    })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    result.innerHTML = `
+                        <p>Your shortened URL:</p>
+                        <a href="${data.short_url}" target="_blank">
+                            ${data.short_url}
+                        </a>
+                        <br><br>
+                        <button type="button" onclick="copyUrl('${data.short_url}')">
+                            Copy URL
+                        </button>
+                    `;
+                } else {
+                    result.textContent = data.error;
+                }
+
+            } catch (error) {
+                result.textContent = "Something went wrong. Please try again.";
+            }
+        });
+
+        function copyUrl(url) {
+            navigator.clipboard.writeText(url);
+            alert("Short URL copied!");
+        }
+    </script>
+
+</body>
+</html>
